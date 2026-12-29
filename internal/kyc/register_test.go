@@ -119,3 +119,20 @@ func TestIndividualClientTakesNoOwners(t *testing.T) {
 		t.Fatal("an individual client must not carry a beneficial-owner list")
 	}
 }
+
+// A client whose name is on the operator's watchlist must carry a "matched"
+// screen state through the derived record view the records board renders from —
+// so the board can show the hit, never hide it. Guards the data contract behind
+// the fix where a matched client was the one card that showed no screening line.
+func TestCurrentSurfacesWatchlistMatch(t *testing.T) {
+	r := New()
+	r.Watchlist = []WatchEntry{{Name: "Acme Trading Pvt Ltd", Category: "sanctions"}}
+	e := appendDraft(t, r, onboarding("C-1", "Acme Trading Pvt Ltd"))
+	cr := r.Current(e, Today())
+	if cr.Screen.State != "matched" {
+		t.Fatalf("a watchlisted client must surface state matched in the record view, got %q", cr.Screen.State)
+	}
+	if len(cr.Screen.Matches) == 0 {
+		t.Fatal("a matched client's record view must carry the matches for the board to show")
+	}
+}

@@ -340,6 +340,20 @@
     note.appendChild(el("p", null, cr.retention.note));
     if (cr.screen.state !== "matched") note.appendChild(el("p", null, "Screening: " + cr.screen.headline));
     card.appendChild(note);
+    // A watchlist hit is the loudest thing on the card, never the quietest: it
+    // gets a red alert box with each match, so a matched client is never the one
+    // card that shows no screening line.
+    if (cr.screen.state === "matched") {
+      var sb = el("div", "matchbox matched");
+      sb.appendChild(el("h4", null, "Watchlist match — review each hit"));
+      sb.appendChild(el("p", null, cr.screen.headline));
+      var sul = el("ul");
+      cr.screen.matches.forEach(function (m) {
+        sul.appendChild(el("li", null, m.entry.name + " — " + (m.entry.category || "no category") + " (" + m.kind + " match" + (m.entry.source ? ", " + m.entry.source : "") + ")"));
+      });
+      sb.appendChild(sul);
+      card.appendChild(sb);
+    }
 
     var row = el("div", "btnrow");
     var b = el("button", null, "Correct this record"); b.type = "button";
