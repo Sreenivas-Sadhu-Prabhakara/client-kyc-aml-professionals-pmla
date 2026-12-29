@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Client KYC/AML for Professionals (PMLA) · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Client KYC/AML (PMLA) <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Practising CA / CS / cost accountant · India</p>
+    <h1>Client due diligence and record-keeping for professionals under the PMLA</h1>
+    <p class="lede">A practising CA, CS or cost accountant is a reporting entity under the PMLA when carrying out certain financial transactions for a client. This records the client due diligence those engagements need — identity, beneficial ownership, a screen against your own watchlist, a risk rating — as one append-only, tamper-evident register, and runs the two retention clocks the rules require. It scopes each engagement first, so an audit or a return filing is not wrongly swept in.</p>
+    <div class="who">
+      <span class="pill">Practising CA, CS and CMA firms</span>
+      <span class="pill reg">PMLA 2002 s.2(1)(sa)(vi) · 2023 notifications</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="flash" id="draft-banner" role="status"></p>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label>Register integrity <span class="hint">the hash chain over every record</span></label>
+      <div id="chain-state" class="chainline">checking…</div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="record" aria-pressed="true">Record a client</button>
+    <button type="button" data-tab="records" aria-pressed="false">Client records</button>
+    <button type="button" data-tab="screen" aria-pressed="false">Screen a name</button>
+    <button type="button" data-tab="retention" aria-pressed="false">Retention clocks</button>
+    <button type="button" data-tab="log" aria-pressed="false">Record log</button>
+    <button type="button" data-tab="data" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── record a client ───────── -->
+  <section class="card panel" id="panel-record">
+    <h2>Record client due diligence</h2>
+    <p class="hint">Start with the scope question. Client due diligence is required only when the engagement is a covered financial transaction; an audit or a return filing on its own is not. One covered activity is enough to bring the engagement in.</p>
+
+    <form id="record-form" autocomplete="off">
+      <h3 class="sub">1 · What does this engagement involve?</h3>
+      <div id="activities" class="checkgrid"></div>
+      <div id="scope-verdict"></div>
+
+      <h3 class="sub">2 · The client</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="r-id">Your client reference <span class="hint">your own code — the record's identity</span></label>
+          <div class="inp"><input type="text" id="r-id" required placeholder="C-2026-014"></div>
+        </div>
+        <div class="field">
+          <label for="r-type">Client is</label>
+          <select id="r-type">
+            <option value="individual">An individual</option>
+            <option value="entity">An entity (company, LLP, firm, trust)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-name">Client name <span class="hint">as on the identity document</span></label>
+        <div class="inp"><input type="text" id="r-name" required placeholder="Acme Trading LLP"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-idtype">Identity document</label>
+          <div class="inp"><input type="text" id="r-idtype" placeholder="PAN, passport, CIN"></div>
+        </div>
+        <div class="field">
+          <label for="r-idref">Document reference <span class="hint">stays on this machine; never uploaded or logged</span></label>
+          <div class="inp"><input type="text" id="r-idref" placeholder="AAAAA0000A"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-idnote">Identity notes <span class="hint">how verified, who the authorised signatory is, where the paper is kept</span></label>
+        <div class="inp"><input type="text" id="r-idnote"></div>
+      </div>
+
+      <div id="owners-section" hidden>
+        <h3 class="sub">3 · Beneficial ownership</h3>
+        <p class="hint">Every natural person with more than the threshold under Settings. Enter each holder's percentage with a decimal point (10.5), not a comma. If the cap table is incomplete the tool says so — it will not report "no beneficial owner" from half the holdings.</p>
+        <div id="owners"></div>
+        <div class="btnrow">
+          <button class="btn ghost" type="button" id="owner-add">Add an owner</button>
+        </div>
+        <div id="owner-preview"></div>
+      </div>
+
+      <h3 class="sub">4 · Screen &amp; risk</h3>
+      <div class="toggles">
+        <label for="r-pep"><input type="checkbox" id="r-pep"> Client or a beneficial owner is a politically-exposed person (PEP)</label>
+      </div>
+      <p class="hint">Screen the name under "Screen a name" against your own PEP/sanctions list first, then record the result here. The tool ships no PEP or sanctions list of its own.</p>
+      <div class="field">
+        <label for="r-pepnote">Screening note <span class="hint">what you screened against and what you found</span></label>
+        <div class="inp"><input type="text" id="r-pepnote"></div>
+      </div>
+      <p class="hint">Risk factors (this tool's own model: any high factor, or two medium factors, rate High):</p>
+      <div id="factors" class="checkgrid"></div>
+      <div id="risk-verdict"></div>
+
+      <h3 class="sub">5 · Dates</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="r-relstart">Relationship started</label>
+          <div class="inp"><input type="date" id="r-relstart"></div>
+        </div>
+        <div class="field">
+          <label for="r-txn">Transaction date <span class="hint">the covered transaction; starts the 5-year clock</span></label>
+          <div class="inp"><input type="date" id="r-txn"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="r-relend">Relationship ended <span class="hint">leave empty while ongoing</span></label>
+          <div class="inp"><input type="date" id="r-relend"></div>
+        </div>
+        <div class="field">
+          <label for="r-closed">Account closed <span class="hint">identity clock counts from the later of these two</span></label>
+          <div class="inp"><input type="date" id="r-closed"></div>
+        </div>
+      </div>
+
+      <div id="correction-box" hidden>
+        <h3 class="sub">This is a correction</h3>
+        <p class="hint">You are correcting record <span id="correction-seq" class="mono"></span>. The original stays on the log; this supersedes it. A correction needs a reason.</p>
+        <div class="field">
+          <label for="r-reason">Reason for the correction</label>
+          <div class="inp"><input type="text" id="r-reason"></div>
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="r-save">Save this record</button>
+        <button class="btn ghost" type="button" id="r-clear">Clear the form</button>
+      </div>
+      <p class="hint">A record is never edited once saved. To change one, open it from the Record log and save a correction. One client reference has one live record.</p>
+    </form>
+  </section>
+
+  <!-- ───────── client records ───────── -->
+  <section class="card panel" id="panel-records" hidden>
+    <h2>Live client records, highest risk first</h2>
+    <div class="counts" id="records-counts"></div>
+    <div id="client-lookalikes"></div>
+    <div id="records-body"></div>
+    <p class="empty" id="records-empty" hidden>No client records yet. Record one under "Record a client".</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="export-link" href="api/export.csv" download="kyc-register.csv">Download the register (CSV)</a>
+    </div>
+    <p class="note">The CSV is <strong>this tool's own working layout</strong>, not a prescribed FIU-IND return or register. Check its columns against the current prescribed form before filing anything with it. It is marked DRAFT until the figures under Settings are confirmed.</p>
+  </section>
+
+  <!-- ───────── screen a name ───────── -->
+  <section class="card panel" id="panel-screen" hidden>
+    <h2>Screen a name against your watchlist</h2>
+    <p class="hint">This tool ships <strong>no PEP or sanctions list</strong> — an authoritative-looking wrong list is worse than none. Load your own list under Settings. A name not found here is <strong>not</strong> a confirmation the person is clean; it means only that nothing in your list matched. Screen against an authoritative source yourself.</p>
+    <div class="field">
+      <label for="screen-name">Name to screen</label>
+      <div class="inp"><input type="text" id="screen-name" placeholder="Full name as on the document"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="screen-run">Screen</button>
+    </div>
+    <div id="screen-result"></div>
+  </section>
+
+  <!-- ───────── retention clocks ───────── -->
+  <section class="card panel" id="panel-retention" hidden>
+    <h2>Record-retention clocks</h2>
+    <p class="hint">Two separate obligations, counted from two different events. Transaction records are kept five years from the transaction. Identity and due-diligence records are kept five years after the later of the day the relationship ended and the day the account was closed. Both periods are editable under Settings and are marked "check current rules". This is a live calculator; a saved record uses the periods that were in force when it was written.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="ret-txn">Transaction date</label>
+        <div class="inp"><input type="date" id="ret-txn"></div>
+      </div>
+      <div class="field">
+        <label for="ret-end">Relationship ended</label>
+        <div class="inp"><input type="date" id="ret-end"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="ret-closed">Account closed</label>
+      <div class="inp"><input type="date" id="ret-closed"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="ret-run">Work out the clocks</button>
+    </div>
+    <div id="ret-result"></div>
+  </section>
+
+  <!-- ───────── record log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Record log, newest first</h2>
+    <p class="hint">Every record ever written, including superseded ones. A record is never edited or deleted; a correction is a new record that supersedes the old one, and both stay here. Open a record to save a correction. The hash chain's state is shown at the top of the page.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown board" id="log-table">
+        <thead>
+          <tr><th>#</th><th>Client</th><th>Kind</th><th>Risk</th><th>Recorded</th><th>State</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="log-empty" hidden>Nothing recorded yet.</p>
+  </section>
+
+  <!-- ───────── settings & data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Settings and data</h2>
+
+    <h3 class="sub">Your firm</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-firm">Firm name</label>
+        <div class="inp"><input type="text" id="s-firm"></div>
+      </div>
+      <div class="field">
+        <label for="s-frn">Firm registration number <span class="hint">ICAI / ICSI / ICMAI, optional</span></label>
+        <div class="inp"><input type="text" id="s-frn"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="s-fiu">Your FIU-IND registration reference <span class="hint">if you have one — this tool asserts no form, portal or deadline</span></label>
+      <div class="inp"><input type="text" id="s-fiu"></div>
+    </div>
+    <p class="note" id="fiu-note"></p>
+
+    <h3 class="sub">Editable figures — confirm each against the current rules</h3>
+    <p class="hint">These are starting points, not figures this tool asserts on its own authority. The research could not settle the beneficial-owner percentage in the PMLA rules themselves, nor the exact day each retention clock starts. Set what applies to you, then tick the box to confirm them — until you do, every record and export is stamped DRAFT.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="s-bo">Beneficial-owner threshold <span class="hint">"more than" this</span></label>
+        <div class="inp has-suf"><input type="text" id="s-bo" inputmode="decimal"><span class="suf">%</span></div>
+        <p class="cite" id="cite-bo"></p>
+      </div>
+      <div class="field">
+        <label for="s-txnyears">Transaction records</label>
+        <div class="inp has-suf"><input type="number" id="s-txnyears" min="1" max="50" step="1"><span class="suf">years</span></div>
+        <p class="cite" id="cite-txn"></p>
+      </div>
+      <div class="field">
+        <label for="s-idyears">Identity records</label>
+        <div class="inp has-suf"><input type="number" id="s-idyears" min="1" max="50" step="1"><span class="suf">years</span></div>
+        <p class="cite" id="cite-id"></p>
+      </div>
+    </div>
+    <div class="toggles">
+      <label for="s-confirmed"><input type="checkbox" id="s-confirmed"> I have confirmed these three figures against the current PMLA rules and FIU-IND guidance</label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Your screening list</h3>
+    <p class="hint">Load your own PEP and sanctions reference. One name per line, optionally with category, source and note: <span class="mono">name,category,source,note</span>. The list stays on this machine. There are <span id="watch-size" class="mono">0</span> names loaded.</p>
+    <div class="field">
+      <label for="watch-file">Import a CSV</label>
+      <input type="file" id="watch-file" accept=".csv,text/csv">
+    </div>
+    <div class="field">
+      <label for="watch-mode">How to import</label>
+      <select id="watch-mode">
+        <option value="replace">Replace the whole list</option>
+        <option value="merge">Add to the list</option>
+      </select>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="watch-import">Import</button>
+    </div>
+    <div id="watch-report"></div>
+    <div class="row2">
+      <div class="field">
+        <label for="watch-one-name">Add one name</label>
+        <div class="inp"><input type="text" id="watch-one-name" placeholder="Full name"></div>
+      </div>
+      <div class="field">
+        <label for="watch-one-cat">Category</label>
+        <div class="inp"><input type="text" id="watch-one-cat" placeholder="PEP / sanctions"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="watch-add">Add this name</button>
+    </div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">Everything is in one JSON file — client identity references, risk decisions, your screening list. It is written with owner-only permissions and holds sensitive personal data: only the person who runs this tool on this machine can read it. Back it up by copying the file; keep the copy somewhere equally protected. No identity reference ever appears in a log line or an export filename.</p>
+    <pre tabindex="0" id="data-file-full"></pre>
+
+    <h3 class="sub">Official sources</h3>
+    <p class="hint">This tool has no connection to any government system and never contacts one. Plain text to copy into your own browser.</p>
+    <pre tabindex="0">Financial Intelligence Unit — India (FIU-IND)   https://fiuindia.gov.in
+PMLA and the Maintenance of Records Rules        https://fiuindia.gov.in/files/AML_Legislation/
+Your Institute (ICAI / ICSI / ICMAI) AML guidance for members</pre>
+    <p class="note">This is a record-keeping aid. It is not legal advice and makes nobody compliant: whether an engagement is covered, who a beneficial owner is, whether a client is a PEP, and how long a record must be kept are decisions you make and confirm against the current rules. The scope list and the figures here were read from limited sources on 22 December 2026 and are editable for that reason.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

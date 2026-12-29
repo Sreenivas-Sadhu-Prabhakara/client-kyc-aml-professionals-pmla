@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Client KYC/AML for Professionals (PMLA) · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for a practising CA, CS or cost accountant who is a PMLA reporting entity: it scopes each engagement, records client identity, beneficial ownership, a watchlist screen and a risk rating as an append-only tamper-evident register, and runs the two record-retention clocks the rules require. Runs offline on your own machine.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Client KYC/AML (PMLA) <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Practising CA / CS / cost accountant · India</p>
+    <h1>Client due diligence and record-keeping for professionals under the PMLA</h1>
+    <p class="lede">The 2023 notifications made a practising CA, CS or cost accountant a reporting entity under the Prevention of Money-laundering Act for a short list of client transactions. That brings client due diligence and record-keeping a practice has never had to do. This tool records that work — once, properly, and in a form that cannot be quietly rewritten later.</p>
+    <div class="who">
+      <span class="pill">Practising CA, CS and CMA firms</span>
+      <span class="pill reg">PMLA 2002 s.2(1)(sa)(vi) · S.O. 2036(E) &amp; 2135(E) (2023)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It walks one client through due diligence and keeps the result as a record, and it does five things with each engagement.</p>
+
+    <p><strong>It scopes the engagement first.</strong> A professional is covered only when carrying out a financial transaction for a client in a listed area — buying or selling property, managing client money or securities, managing accounts, raising funds for a company, or running or trading companies, LLPs or trusts — plus the formation-agent roles. An audit, or filing a return, is <em>not</em> a covered activity. The tool asks which activities the engagement involves and says plainly whether due diligence is required, naming the activity that decided it. One covered activity is enough to bring the engagement in.</p>
+
+    <p><strong>It captures identity and beneficial ownership.</strong> The client's name, type and identity-document reference — held locally, never uploaded — and, for an entity, the people who own it. A beneficial owner is anyone holding more than the threshold you set. Two rows whose names match once case, spaces and punctuation are ignored are added together before the threshold is applied, so one person entered twice is not read as two small holders. An incomplete cap table is flagged, never reported as "no beneficial owner".</p>
+
+    <p><strong>It screens a name against your own list.</strong> This tool ships <strong>no PEP or sanctions list</strong>, and never will: an authoritative-looking wrong list is more dangerous than none. You load your own reference. A name that does not match is reported as exactly that — <em>not found in this list</em> — and never as a clearance.</p>
+
+    <p><strong>It rates risk.</strong> From a short set of factors, using a transparent model that is this tool's own and is labelled as such throughout — any high-weight factor, or two medium factors, makes the client High, and a PEP is never below High.</p>
+
+    <p><strong>It runs the two retention clocks.</strong> Transaction records are kept five years from the transaction; identity and due-diligence records are kept five years after the later of the day the relationship ended and the day the account was closed. The two are shown separately, each naming the date it counts from, and the overall disposal date is the later of the two. While a relationship is ongoing, nothing is disposable.</p>
+
+    <h2>An append-only, tamper-evident register</h2>
+    <p>A record is never edited and never deleted. A mistake is fixed by writing a <strong>correction</strong> that supersedes the old record; both stay on the log, visibly marked, and the corrected one becomes current. Every total and every classification is worked out by replaying the records still in force — never stored — so a correction recorded out of order gives the same answer as one recorded in order.</p>
+    <p>Each record carries a <code>crypto/sha256</code> hash of the record before it and of its own content. A quiet change to any saved field, or a record cut out of the middle, leaves a hash that no longer matches, and the tool re-walks the chain and names the first record where it breaks. The governing figures — the beneficial-owner threshold and the two retention periods — are <strong>snapshotted into each record</strong>, so changing a figure in settings later can never silently re-decide who was a beneficial owner of a past client, or move a past record's disposal date.</p>
+
+    <h2>Who it's for</h2>
+    <p>Small practising firms of chartered accountants, company secretaries and cost accountants in India who have become reporting entities and need to do, and keep, client due diligence — the firms without a dedicated compliance desk, where the partner doing the KYC is also doing the work.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Every figure and classification below is editable in the tool and marked "check current rules", because the research behind this tool read limited sources and could not settle some of them. The tool stamps every record and export <strong>DRAFT</strong> until you confirm the three editable figures.</p>
+    <table class="breakdown">
+      <thead><tr><th>What</th><th>As shipped</th><th>Source &amp; date read</th></tr></thead>
+      <tbody>
+        <tr><td>Who is covered, and the five activities + formation-agent roles</td><td>Editable catalog; audit and return filing marked not covered</td><td>PMLA 2002 s.2(1)(sa)(vi); S.O. 2036(E) (3 May 2023) &amp; S.O. 2135(E) (9 May 2023), as reproduced by Taxguru — one source, 22 Dec 2026</td></tr>
+        <tr><td>Beneficial-owner threshold</td><td>More than 10% (editable)</td><td>Not settled in the PMLA rules by the research; 10% taken from RBI's KYC Master Direction as a guide — 22 Dec 2026</td></tr>
+        <tr><td>Transaction-record retention</td><td>5 years from the transaction (editable)</td><td>Taxguru, which did not state the exact start day — 22 Dec 2026</td></tr>
+        <tr><td>Identity-record retention</td><td>5 years after relationship ends / account closed, whichever later (editable)</td><td>Taxguru, which did not state the exact start day — 22 Dec 2026</td></tr>
+        <tr><td>FIU-IND registration</td><td>Operator records their own reference; no form, portal or deadline asserted</td><td>Not settled by the research — 22 Dec 2026</td></tr>
+      </tbody>
+    </table>
+
+    <h2>A worked example</h2>
+    <div class="note">
+      <p><strong>These numbers are made up to show the shape — do not copy them.</strong></p>
+      <p>You manage a client company's securities account (a <em>covered</em> activity → due diligence required). You record the company, its identity reference, and two owners: P holds 60%, Q holds 40%. At a 10% threshold both are beneficial owners. You screen P and Q against your own PEP list — no match, which the tool reports as "not found in this list", not as a clearance. No risk factors apply, so the client rates <strong>Low</strong>. The transaction was on <strong>1 April 2026</strong>, so its records are kept until <strong>1 April 2031</strong>. The relationship is ongoing, so the identity clock has not started and the overall state is "keep everything". You correct the record a month later to fix Q's spelling: record #1 stays on the log, record #2 supersedes it, and the hash chain stays intact.</p>
+    </div>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0"># build it once, then run the binary anywhere
+go build -o client-kyc-aml-professionals-pmla .
+./client-kyc-aml-professionals-pmla
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./client-kyc-aml-professionals-pmla -addr 127.0.0.1:8137 -data ~/kyc.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>. It holds client identity references, risk decisions and your screening list — sensitive personal data — and is written with owner-only permissions and written atomically, so an interrupted write cannot corrupt what you already had. Back it up by copying that one file, and keep the copy somewhere equally protected. No identity reference ever appears in a log line or an export filename.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no telemetry, no update check, no PEP or sanctions lookup, and no connection to FIU-IND or any portal. The export is <strong>this tool's own working layout</strong>, not a prescribed FIU-IND form; check its columns against the current prescribed form before filing anything with it.</p>
+
+    <h2>Scope and accuracy — what it does not do</h2>
+    <ul>
+      <li>It is <strong>not legal advice</strong> and makes nobody compliant, certified or registered. Whether an engagement is covered, who a beneficial owner is, whether a client is a PEP, and how long a record must be kept are decisions you make and confirm against the current rules.</li>
+      <li>It ships <strong>no PEP or sanctions list</strong>. Screening is against the list you load; a non-match is not a clearance.</li>
+      <li>It does <strong>not</strong> file anything, generate a statutory return, or contact FIU-IND or any portal.</li>
+      <li>Its scope list and figures were read from <strong>limited sources on 22 December 2026</strong> — in places a single source — and are editable for that reason. Confirm them against the current notifications, the Maintenance of Records Rules and your Institute's AML guidance.</li>
+      <li>The hash chain makes a quiet edit to the file <em>visible</em>; it cannot stop someone who holds the file from rewriting the whole chain. Nothing on one machine can.</li>
+    </ul>
+
+    <div class="note">
+      <p>This is part of <strong>Open MSME</strong>, free and open-source tools for small businesses in India and the Philippines. Use it as a workbench and a record, not as an authority on the law.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
